@@ -1,0 +1,17 @@
+test: |
+  def test_may_raise(golden):
+    golden = golden.open("gold.yml")
+    with golden.may_raise(ValueError):
+        int(golden["input"])
+files:
+  gold.yml: |
+    input: 42
+    exception:
+      ValueError: invalid integer
+outcomes:
+  failed: 1
+outcomes_update:
+  passed: 1
+updated_files:
+  gold.yml: |
+    input: 42

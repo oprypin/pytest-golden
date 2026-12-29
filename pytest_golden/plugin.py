@@ -254,9 +254,10 @@ class GoldenTestFixture(GoldenTestFixtureFactory):
         try:
             yield
         except cls as e:
-            assert self.out.get(key) == {type(e).__name__: str(e)}
+            exception = {type(e).__name__: str(e)}
         else:
-            assert self.out.get(key) is None
+            exception = None
+        assert self.out.get(key) == exception
 
     @contextlib.contextmanager
     def capture_logs(
