@@ -1,0 +1,14 @@
+test: |
+  def test_line_endings(golden):
+      golden = golden.open("gold.yml")
+      assert "foo\r\nbar\r\n" == golden.out["output"]
+      assert ["a\nb\r\nc\r"] == golden.out["nested"]
+files:
+  gold.yml: |
+    output: "foo\r\nbar\r\n"
+    nested:
+    - "a\nb\r\nc\r"
+outcomes:
+  passed: 1
+outcomes_update:
+  passed: 1
