@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, MutableMapping, MutableSequence
 from typing import Any
 
 import ruamel.yaml
+from ruamel.yaml import scalarstring
 
 UserType = Any
 YamlType = Any
@@ -47,5 +48,15 @@ def add_multi_constructor(
     _rt.constructor.add_multi_constructor(tag_prefix, multi_constructor)
 
 
-def _prepare_for_output(d: dict) -> None:
-    ruamel.yaml.scalarstring.walk_tree(d)
+def _prepare_for_output(d: MutableMapping | MutableSequence) -> None:
+    # Older ruamel.yaml versions drop the custom scalar rules when walk_tree recurses.
+    items = d.items() if isinstance(d, MutableMapping) else enumerate(d)
+    for key, value in items:
+        if isinstance(value, str):
+            # Literal blocks normalize line endings, so escape carriage returns instead.
+            if "\r" in value:
+                d[key] = scalarstring.DoubleQuotedScalarString(value)
+            elif "\n" in value:
+                d[key] = scalarstring.LiteralScalarString(value)
+        elif isinstance(value, (MutableMapping, MutableSequence)):
+            _prepare_for_output(value)
