@@ -40,3 +40,23 @@ def test_full(testdir, golden, upd):
 
     if golden.get("match_output"):
         result.stdout.fnmatch_lines(["*" + line + "*" for line in golden["match_output"]])
+
+
+def test_contains(tmp_path):
+    golden_file = tmp_path / "basic.yml"
+    golden_file.write_text("input: hello\nnullable: null\noutput: world\n", encoding="utf-8")
+
+    def dummy():
+        pass
+
+    fixt = plugin.GoldenTestFixture(
+        path=golden_file,
+        func=dummy,
+        update_goldens=False,
+        assertions_enabled=True,
+    )
+    assert "input" in fixt
+    assert "nullable" in fixt
+    assert "missing" not in fixt
+    assert 0 not in fixt
+    assert {"input", "nullable", "missing"} <= fixt._used_fields
