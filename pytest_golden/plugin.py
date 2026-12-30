@@ -179,6 +179,12 @@ class GoldenTestFixture(GoldenTestFixtureFactory):
         self._used_fields.add(key)
         return self._inputs[key]
 
+    def __contains__(self, key: object) -> bool:
+        if isinstance(key, str):
+            self._used_fields.add(key)
+            return key in self._inputs
+        return False
+
     def get(self, key: str, default: _T | None = None) -> Any | _T:
         self._used_fields.add(key)
         return self._inputs.get(key, default)
